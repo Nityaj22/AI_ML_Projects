@@ -1,16 +1,99 @@
 {
-  "accuracy": 0.9090909090909091,
-  "precision": 1.0,
-  "recall": 0.3333333333333333,
-  "roc_auc": 0.8771929824561404,
-  "test_accuracy": 0.9,
-  "test_precision": 0.0,
-  "test_recall": 0.0,
-  "test_roc_auc": 0.5,
-  "test_confusion_matrix": {
-    "tn": 9,
-    "fp": 1,
-    "fn": 0,
-    "tp": 0
+  "seasons": [
+    2024,
+    2025
+  ],
+  "summary": {
+    "races": 40,
+    "overcut": {
+      "attempts": 122,
+      "successes": 20,
+      "success_rate": 0.16393442622950818,
+      "median_swing_s": -2.613999999999578
+    },
+    "undercut": {
+      "attempts": 128,
+      "successes": 66,
+      "success_rate": 0.515625,
+      "median_swing_s": 1.8580000000006294
+    }
+  },
+  "cross_validation": {
+    "base_rate": {
+      "n": 128,
+      "success_rate": 0.515625,
+      "roc_auc": 0.5,
+      "pr_auc": 0.515625,
+      "brier": 0.25589518546512213,
+      "accuracy": 0.515625
+    },
+    "logistic_gap_only": {
+      "n": 128,
+      "success_rate": 0.515625,
+      "roc_auc": 0.7044232649071359,
+      "pr_auc": 0.7434897523797406,
+      "brier": 0.22062336569579116,
+      "accuracy": 0.640625
+    },
+    "logistic": {
+      "n": 128,
+      "success_rate": 0.515625,
+      "roc_auc": 0.6986803519061584,
+      "pr_auc": 0.7193888503266134,
+      "brier": 0.22864387042933898,
+      "accuracy": 0.6328125
+    },
+    "gradient_boosting": {
+      "n": 128,
+      "success_rate": 0.515625,
+      "roc_auc": 0.5933528836754642,
+      "pr_auc": 0.6604430016303474,
+      "brier": 0.28540897103915425,
+      "accuracy": 0.53125
+    }
+  },
+  "holdout": {
+    "season": 2026,
+    "summary": {
+      "races": 8,
+      "overcut": {
+        "attempts": 22,
+        "successes": 2,
+        "success_rate": 0.09090909090909091,
+        "median_swing_s": -3.4895000000001346
+      },
+      "undercut": {
+        "attempts": 19,
+        "successes": 9,
+        "success_rate": 0.47368421052631576,
+        "median_swing_s": 1.7989999999999782
+      }
+    },
+    "models": {
+      "logistic_gap_only": {
+        "n": 19,
+        "success_rate": 0.47368421052631576,
+        "roc_auc": 0.5333333333333333,
+        "pr_auc": 0.5237265276480964,
+        "brier": 0.28601960027805917,
+        "accuracy": 0.5263157894736842
+      },
+      "logistic": {
+        "n": 19,
+        "success_rate": 0.47368421052631576,
+        "roc_auc": 0.6333333333333334,
+        "pr_auc": 0.6826685660018994,
+        "brier": 0.24139031838529534,
+        "accuracy": 0.5263157894736842
+      },
+      "gradient_boosting": {
+        "n": 19,
+        "success_rate": 0.47368421052631576,
+        "roc_auc": 0.7111111111111111,
+        "pr_auc": 0.6468966218966219,
+        "brier": 0.21686096224704693,
+        "accuracy": 0.6842105263157895
+      }
+    }
   }
 }

@@ -1,63 +1,56 @@
-"""Entry point for quick EDA plots (no logic yet)."""
+"""Deliverables 1 and 2: single-race EDA and tyre degradation.
 
-from typing import Literal
-import matplotlib.pyplot as plt
-from src.cache import set_cache_dir, ensure_cache_dir
-from src.data_loader import get_laps_dataframe, get_pit_events, get_clean_race_laps, filter_safety_car_laps
-from src.plots import plot_lap_time_distribution, plot_gap_to_ahead, plot_pit_timeline, plot_stint_degradation
+    python quick_eda.py --season 2025 --gp "Sao Paulo"
+
+Reads the race from data/processed/laps.csv.gz when it is there, otherwise
+downloads it with FastF1.
+"""
+
+import argparse
+import unicodedata
 from pathlib import Path
 
-SessionKind = Literal["FP1", "FP2", "FP3", "Q", "R"]
+from src.data_loader import PROCESSED_LAPS, clean_laps, load_race, read_processed
+from src.features import degradation_fit
+from src import plots
+
+REPORTS = Path("reports")
 
 
-def main(season: int = 2025, gp_name: str = "Brazilian Grand Prix") -> None:
-	"""Produce the three quick EDA plots for Deliverable 1."""
-	cache_dir = Path("data")
-	ensure_cache_dir(cache_dir)
-	set_cache_dir(cache_dir)
+def _plain(text: str) -> str:
+    """Lower-case and strip accents so 'Sao Paulo' matches 'São Paulo'."""
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
 
-	# Load race data
-	laps = get_laps_dataframe(season, gp_name, "R")
-	pit_events = get_pit_events(season, gp_name)
-	
-	# Filter out Safety Car/Virtual Safety Car/Red Flag laps for accurate analysis
-	# (SC/VSC/Red Flag laps have artificially slow times that skew distributions)
-	laps_clean = filter_safety_car_laps(laps.copy())
-	
-	print(f"Total laps: {len(laps)}, After SC/VSC/Red Flag filter: {len(laps_clean)}")
-	print(f"Removed {len(laps) - len(laps_clean)} SC/VSC/Red Flag laps")
 
-	# Plot 1: Lap time distribution by compound (no SC/VSC/Red Flag)
-	plot_lap_time_distribution(laps_clean, by="Compound")
-	plt.savefig("reports/lap_time_distribution.png", dpi=150)
-	plt.close()
+def get_race(season: int, gp: str):
+    if PROCESSED_LAPS.exists():
+        laps = read_processed([season])
+        match = laps[laps["EventName"].map(_plain).str.contains(_plain(gp), regex=False)]
+        if len(match):
+            return match[match["Round"] == match["Round"].iloc[0]].reset_index(drop=True)
+    return load_race(season, gp)
 
-	# Plot 2: Gap over laps (no SC/VSC/Red Flag)
-	plot_gap_to_ahead(laps_clean, driver=None)
-	plt.savefig("reports/gap_over_laps.png", dpi = 150)
-	plt.close()
 
-	# Plot 3: Pit timeline (keep all pits, even during SC)
-	plot_pit_timeline(pit_events)
-	plt.savefig("reports/pit_timeline.png", dpi = 150)
-	plt.close()
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--season", type=int, default=2025)
+    parser.add_argument("--gp", default="Sao Paulo")
+    args = parser.parse_args()
 
-def stint_degradation_main(season: int = 2025, gp_name: str = "Brazilian Grand Prix") -> None:
-	cache_dir = Path("data")
-	ensure_cache_dir(cache_dir)
-	set_cache_dir(cache_dir)
-	
-	out_dir = Path("reports")
-	out_dir.mkdir(parents=True, exist_ok=True)
+    laps = get_race(args.season, args.gp)
+    clean = clean_laps(laps)
+    print(f"{args.season} {laps['EventName'].iloc[0]}: {len(laps)} laps, {len(clean)} clean")
 
-	df = get_clean_race_laps(season, gp_name)
-	plot_stint_degradation(df)
-	plt.savefig(out_dir / "stint_degradation.png", dpi=150)
-	plt.close()
+    plots.plot_lap_time_distribution(clean, REPORTS / "lap_time_distribution.png")
+    plots.plot_race_trace(laps, REPORTS / "race_trace.png")
+    plots.plot_strategy(laps, REPORTS / "tyre_strategy.png")
+
+    corrected, slopes = degradation_fit(clean)
+    plots.plot_stint_degradation(corrected, slopes, REPORTS / "stint_degradation.png")
+    slopes.round(3).to_csv(REPORTS / "degradation_slopes.csv", index=False)
+    print(f"Race-lap effect: {slopes.attrs['lap_effect_s_per_lap']:+.3f} s/lap")
+    print(slopes.round(3).to_string(index=False))
+
 
 if __name__ == "__main__":
-	# Run both D1 and D2 plots
-	main()  # D1: lap time distribution, gap over laps, pit timeline
-	stint_degradation_main()  # D2: stint degradation curves
-
-
+    main()

@@ -1,3 +1,1 @@
-"""Project modules for F1 undercut analysis (Sprint 1)."""
-
-
+"""F1 undercut analysis: data loading, undercut labelling, modelling and plots."""

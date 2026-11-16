@@ -1,0 +1,13 @@
+# FastF1 cache and the processed laps table. F1's terms do not allow
+# re-hosting timing data, so rebuild it locally with build_dataset.py.
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# OS
+Thumbs.db
+.DS_Store

@@ -1,23 +1,16 @@
-"""Caching helpers for FastF1 data (function signatures only)."""
+"""FastF1 cache configuration."""
 
+import os
 from pathlib import Path
-from typing import Optional
-import fastf1 as f1
+
+import fastf1
+
+DEFAULT_CACHE_DIR = Path(os.environ.get("F1_CACHE_DIR", "data"))
 
 
-def set_cache_dir(cache_dir: Path) -> None:
-	"""Configure FastF1 to use a given cache directory."""
-	f1.Cache.enable_cache(str(cache_dir))
-
-
-def ensure_cache_dir(cache_dir: Path) -> None:
-	"""Create the cache directory if it does not exist."""
-	cache_dir.mkdir(parents=True, exist_ok=True)
-
-
-def clear_cache(cache_dir: Path, season: Optional[int] = None) -> None:
-	"""Optionally clear cached data (entire cache or for a season)."""
-	if cache_dir.exists():
-		raise RuntimeError("Clear not implemented to avoid accidental deletion.")
-
-
+def enable_cache(cache_dir: Path = DEFAULT_CACHE_DIR) -> Path:
+    """Create the cache directory if needed and point FastF1 at it."""
+    cache_dir = Path(cache_dir)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    fastf1.Cache.configure(cache_dir=str(cache_dir))
+    return cache_dir
